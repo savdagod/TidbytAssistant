@@ -70,9 +70,12 @@ class TidbytLight(LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Instruct the light to turn on."""
         if ATTR_BRIGHTNESS in kwargs:
-            brightness = round((kwargs[ATTR_BRIGHTNESS] / 255) * 100)
-        else:        
-            brightness = self._brightness
+            ha_brightness = kwargs[ATTR_BRIGHTNESS]
+        else:
+            ha_brightness = self._brightness
+        if ha_brightness is None:
+            ha_brightness = 255
+        brightness = round((ha_brightness / 255) * 100)
 
         payload = {
             "brightness": int(brightness)
@@ -84,7 +87,7 @@ class TidbytLight(LightEntity):
                     error = await response.text()
                     _LOGGER.error(f"{error}")
                 else:
-                    self._brightness = brightness
+                    self._brightness = ha_brightness
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """do nothing"""
